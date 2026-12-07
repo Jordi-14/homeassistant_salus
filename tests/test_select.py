@@ -14,6 +14,7 @@ from custom_components.salus.const import DOMAIN
 from custom_components.salus.coordinator import SalusData
 from custom_components.salus.select import SalusMiniTrvModeSelect, async_setup_entry
 from tests.conftest import FakeCoordinator, make_binary_sensor_device
+from tests.ha_helpers import device_info_dict
 
 
 def _make_trv(unique_id: str = "trv-1", mode: int | None = 0, **kwargs):
@@ -79,7 +80,7 @@ class TestSalusMiniTrvModeSelectProperties:
         assert entity.unique_id == "trv-1_mode"
         assert entity.translation_key == "trv_mode"
         assert entity.options == ["auto", "manual_on", "manual_off"]
-        assert (DOMAIN, "trv-1") in entity.device_info.identifiers
+        assert (DOMAIN, "trv-1") in device_info_dict(entity.device_info)["identifiers"]
 
     @pytest.mark.parametrize(
         ("mode", "option"),

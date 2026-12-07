@@ -7,7 +7,10 @@ import string
 from collections.abc import Mapping
 from typing import Any
 
-import probatio as vol
+try:
+    import probatio as vol
+except ImportError:  # Home Assistant before 2026.12
+    import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_TOKEN
 from homeassistant.helpers import selector

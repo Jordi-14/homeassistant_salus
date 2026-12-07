@@ -13,7 +13,6 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from salus_it600.const import HoldType
 from salus_it600.device_models import (
     SQ610_HOLD_AUTO,
@@ -47,7 +46,7 @@ from ._climate_state import (
 )
 from .const import TARGET_TEMPERATURE_DEBOUNCE_SECONDS
 from .coordinator import SalusConfigEntry, SalusDataUpdateCoordinator
-from .entity import SalusEntity, async_setup_salus_platform_entities
+from .entity import AddConfigEntryEntitiesCallback, SalusEntity, async_setup_salus_platform_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -119,6 +118,7 @@ async def async_setup_entry(
 class SalusThermostat(SalusEntity, ClimateEntity):
     """Representation of a Salus thermostat."""
 
+    _enable_turn_on_off_backwards_compatibility = False
     _attr_name = None
     _attr_translation_key = "thermostat"
     _data_collection = "climate_devices"

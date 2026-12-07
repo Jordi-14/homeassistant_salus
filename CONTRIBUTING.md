@@ -47,6 +47,12 @@ for Home Assistant 2026.12.0 (its beta until that release is out). Don't
 install the old `pytest-homeassistant-custom-component` next to it; see the
 [official package](https://github.com/home-assistant/core/tree/dev/packages/pytest-homeassistant).
 
+CI also tests the minimum version from `hacs.json` (Home Assistant 2024.11.0 on
+Python 3.12), which predates that plugin. To reproduce that job, use a separate
+Python 3.12 environment and install the requirements listed for it in
+`.github/workflows/ci.yml` (`requirements_test_base.txt` plus the pinned
+`pytest-homeassistant-custom-component`).
+
 Run these before opening a pull request:
 
 ```bash

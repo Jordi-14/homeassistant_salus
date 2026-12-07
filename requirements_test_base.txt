@@ -1,0 +1,5 @@
+# Shared by every CI test job; each job adds its Home Assistant test plugin
+pytest-cov>=4.0
+ruff==0.17.6
+# Declared in manifest.json
+salus-it600-client==0.8.0

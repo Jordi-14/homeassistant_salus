@@ -10,12 +10,20 @@ from typing import Any
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from salus_it600.exceptions import IT600CommandError, IT600ConnectionError
 
 from .const import DOMAIN, GATEWAY_COMMAND_TIMEOUT_SECONDS
 from .coordinator import SalusConfigEntry, SalusData, SalusDataUpdateCoordinator
+
+try:
+    from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+except ImportError:  # Home Assistant before 2025.2
+    from homeassistant.helpers.entity_platform import (
+        AddEntitiesCallback as AddConfigEntryEntitiesCallback,
+    )
+
+_SUPPORTS_VIA_DEVICE_ID = "via_device_id" in getattr(DeviceInfo, "__annotations__", {})
 
 CHILD_ENTITY_TRANSLATION_KEY_BY_DEVICE_CLASS = {
     "battery": "battery",
@@ -393,16 +401,17 @@ class SalusEntity(CoordinatorEntity[SalusDataUpdateCoordinator]):
             return DeviceInfo(identifiers={(DOMAIN, parent_unique_id)})
 
         unique_id = self._device_info_unique_id(device)
-        # The gateway's registry id only exists once its device is registered;
-        # until then the link is left out rather than pointed at nothing.
-        via: dict[str, str] = {}
-        if (
-            self.coordinator.gateway_id
-            and self.coordinator.gateway_id != unique_id
-            and self.coordinator.gateway_device_id
-        ):
-            via["via_device_id"] = self.coordinator.gateway_device_id
-        # Built in one call: DeviceInfo is a dataclass since Home Assistant 2026.12.
+        via: dict[str, Any] = {}
+        if self.coordinator.gateway_id and self.coordinator.gateway_id != unique_id:
+            if _SUPPORTS_VIA_DEVICE_ID:
+                # The gateway's registry id only exists once its device is registered;
+                # until then the link is left out rather than pointed at nothing.
+                if self.coordinator.gateway_device_id:
+                    via["via_device_id"] = self.coordinator.gateway_device_id
+            else:
+                via["via_device"] = (DOMAIN, self.coordinator.gateway_id)
+        # Built in one call: DeviceInfo is a TypedDict before Home Assistant 2026.12
+        # and a dataclass from then on; keyword construction works for both.
         return DeviceInfo(
             identifiers={(DOMAIN, unique_id)},
             name=getattr(device, "name", unique_id),
