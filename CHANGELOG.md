@@ -3,15 +3,20 @@
 ## Unreleased
 
 - it600MINITRV: add a **MiniTRV refresh interval** number on the gateway
-  device (configuration; 0 = off, the default, or 1-1440 minutes). When set,
-  the integration asks each online TRV for a status report when it has gone
-  longer than that without sending one, which keeps the cached TRV
-  temperature fresher at an unmeasured cost to TRV battery life. The value is
+  device (configuration; 0 = no scheduled refresh, the default, or 1-1440
+  minutes). When set, the integration asks each online TRV for a status report
+  when it has gone longer than that without sending one, which keeps the cached
+  TRV temperature fresher at an unmeasured cost to TRV battery life. The value is
   kept across restarts and can be changed at runtime, including from
   automations, without reloading the integration.
+- it600MINITRV: fix TRVs staying unavailable, sometimes for hours, after a
+  gateway restart. The client now asks a TRV the gateway has no status for to
+  report straight away, retrying a few times, whatever the refresh interval
+  (including 0).
 - Diagnostics include the current MiniTRV refresh interval.
 - Requires a `salus-it600-client` release with the runtime
   `IT600Gateway.mini_trv_request_report_after` setting.
+
 ## 0.9.13b1 - 2026-12-06
 
 - Require client 0.9.0b1 for ALTHRSQ800WRF command support (#76).

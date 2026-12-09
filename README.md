@@ -86,7 +86,7 @@ One lock entity per thermostat that supports child lock. Allows **locking/unlock
 
 | Number | Description |
 |---|---|
-| **MiniTRV refresh interval** | Gateway setting: ask each it600MINITRV for a fresh report after this many minutes without one (1-1440). **0** (default) is off, because the effect on TRV battery life has not been measured; longer intervals are gentler |
+| **MiniTRV refresh interval** | Gateway setting: ask each it600MINITRV for a fresh report after this many minutes without one (1-1440). **0** (default) turns off scheduled refreshes, because the effect on TRV battery life has not been measured; longer intervals are gentler. TRVs left without a status after a gateway restart are always asked |
 
 ## Installation
 
