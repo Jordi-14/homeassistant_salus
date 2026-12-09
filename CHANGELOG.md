@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.13b2 - 2026-12-09
+
+- Require client 0.9.0b2 for automatic recovery of online MiniTRVs whose status
+  is missing after a gateway restart. Recovery makes an initial status request
+  and up to four retries with increasing delays, stopping when status returns.
+- Periodic MiniTRV report scheduling remains disabled by default; this release
+  does not add a Home Assistant option for the client's optional interval.
+
 ## 0.9.13b1 - 2026-12-06
 
 - Require client 0.9.0b1 for ALTHRSQ800WRF command support (#76).
