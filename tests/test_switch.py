@@ -13,6 +13,7 @@ from custom_components.salus.const import DOMAIN
 from custom_components.salus.coordinator import SalusData
 from custom_components.salus.switch import SalusSwitch
 from tests.conftest import FakeCoordinator, make_cover_device, make_switch_device
+from tests.ha_helpers import device_info_dict
 
 
 def _coordinator_with_switches(*devices, cover_devices=()):
@@ -58,7 +59,7 @@ class TestSalusSwitchProperties:
         device = make_switch_device(unique_id="switch_001", model="SP600")
         coord = _coordinator_with_switches(device)
         entity = SalusSwitch(coord, "switch_001")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert info["manufacturer"] == "SALUS"
         assert info["model"] == "SP600"
         assert (DOMAIN, "switch_001") in info["identifiers"]
@@ -71,7 +72,7 @@ class TestSalusSwitchProperties:
         )
         coord = _coordinator_with_switches(device)
         entity = SalusSwitch(coord, "rs600_001_1")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert (DOMAIN, "rs600_001") in info["identifiers"]
 
     def test_switch_endpoint_with_matching_cover_uses_base_uni_id(self):
@@ -83,7 +84,7 @@ class TestSalusSwitchProperties:
         )
         coord = _coordinator_with_switches(device, cover_devices=(cover,))
         entity = SalusSwitch(coord, "rs600_001_1")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert (DOMAIN, "rs600_001") in info["identifiers"]
 
     def test_sr600_device_info_uses_base_uni_id(self):
@@ -94,7 +95,7 @@ class TestSalusSwitchProperties:
         )
         coord = _coordinator_with_switches(device)
         entity = SalusSwitch(coord, "sr600_001_1")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert (DOMAIN, "sr600_001") in info["identifiers"]
 
     def test_available_true(self):

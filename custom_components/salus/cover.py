@@ -6,11 +6,10 @@ from typing import Any
 
 from homeassistant.components.cover import ATTR_POSITION, CoverEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import COVER_POSITION_DEBOUNCE_SECONDS
 from .coordinator import SalusConfigEntry
-from .entity import SalusEntity, async_setup_salus_platform_entities
+from .entity import AddConfigEntryEntitiesCallback, SalusEntity, async_setup_salus_platform_entities
 
 PARALLEL_UPDATES = 1
 
@@ -22,7 +21,7 @@ COVER_DEVICE_CLASS_BY_MODEL = {
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: SalusConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Salus cover devices from a config entry."""
     async_setup_salus_platform_entities(

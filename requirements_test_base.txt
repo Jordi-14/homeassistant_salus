@@ -1,6 +1,5 @@
-cryptography
-pytest>=8.0
-pytest-asyncio>=0.23
+# Shared by every CI test job; each job adds its Home Assistant test plugin
 pytest-cov>=4.0
-ruff>=0.11
+ruff==0.17.6
+# Declared in manifest.json
 salus-it600-client==0.9.0b2

@@ -5,8 +5,11 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import patch
 
+try:
+    import probatio as vol
+except ImportError:  # Home Assistant before 2026.12
+    import voluptuous as vol
 import pytest
-import voluptuous as vol
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_TOKEN
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType

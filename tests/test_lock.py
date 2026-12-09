@@ -11,6 +11,7 @@ from custom_components.salus.const import DOMAIN
 from custom_components.salus.coordinator import SalusData
 from custom_components.salus.lock import SalusThermostatLock
 from tests.conftest import FakeCoordinator, make_climate_device
+from tests.ha_helpers import device_info_dict
 
 
 def _coordinator_with_lockable_climate(device):
@@ -62,7 +63,7 @@ class TestSalusThermostatLockProperties:
         device = make_climate_device(unique_id="climate_001", locked=False)
         coord = _coordinator_with_lockable_climate(device)
         entity = SalusThermostatLock(coord, "climate_001")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert (DOMAIN, "climate_001") in info["identifiers"]
 
 

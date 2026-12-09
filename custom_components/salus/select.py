@@ -4,12 +4,11 @@ from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from salus_it600.const import MiniTrvMode
 from salus_it600.device_models import MODEL_MINI_TRV
 
 from .coordinator import SalusConfigEntry, SalusDataUpdateCoordinator
-from .entity import SalusEntity, async_setup_salus_platform_entities
+from .entity import AddConfigEntryEntitiesCallback, SalusEntity, async_setup_salus_platform_entities
 
 PARALLEL_UPDATES = 1
 
@@ -28,7 +27,7 @@ TRV_MODE_TO_OPTION = {mode: option for option, mode in OPTION_TO_TRV_MODE.items(
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: SalusConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Salus TRV mode selects from a config entry."""
     async_setup_salus_platform_entities(

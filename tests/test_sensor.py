@@ -9,6 +9,7 @@ from custom_components.salus.const import DOMAIN
 from custom_components.salus.coordinator import SalusData
 from custom_components.salus.sensor import SalusSensor
 from tests.conftest import FakeCoordinator, make_sensor_device
+from tests.ha_helpers import device_info_dict
 
 
 def _coordinator_with_sensors(*devices):
@@ -92,7 +93,7 @@ class TestSalusSensorProperties:
         )
         coord = _coordinator_with_sensors(device)
         entity = SalusSensor(coord, device.unique_id)
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert (DOMAIN, "sensor_001") in info["identifiers"]
 
     def test_available_true(self):
@@ -147,7 +148,7 @@ class TestSalusBatterySensor:
         """Battery sensor groups under parent thermostat device."""
         coord = _coordinator_with_sensors(self._battery())
         entity = SalusSensor(coord, "climate_001_battery")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         # Parent device grouping via parent_unique_id
         assert (DOMAIN, "climate_001") in info["identifiers"]
 
@@ -177,7 +178,7 @@ class TestSalusSignalSensors:
         assert entity.native_unit_of_measurement == "dBm"
         assert entity.state_class == SensorStateClass.MEASUREMENT
         assert entity.entity_category == EntityCategory.DIAGNOSTIC
-        assert entity.device_info["identifiers"] == {(DOMAIN, "climate_001")}
+        assert device_info_dict(entity.device_info)["identifiers"] == {(DOMAIN, "climate_001")}
 
     def test_link_quality_is_a_unitless_translated_measurement(self):
         device = make_sensor_device(
@@ -196,7 +197,7 @@ class TestSalusSignalSensors:
         assert entity.native_unit_of_measurement is None
         assert entity.state_class == SensorStateClass.MEASUREMENT
         assert entity.entity_category == EntityCategory.DIAGNOSTIC
-        assert entity.device_info["identifiers"] == {(DOMAIN, "climate_001")}
+        assert device_info_dict(entity.device_info)["identifiers"] == {(DOMAIN, "climate_001")}
 
 
 class TestSalusHumiditySensor:
@@ -301,7 +302,7 @@ class TestThermostatCalibrationSensor:
         entity = SalusThermostatCalibrationSensor(coord, device.unique_id)
 
         assert entity.unique_id == f"{device.unique_id}_temperature_calibration"
-        assert entity.device_info["identifiers"] == {(DOMAIN, device.unique_id)}
+        assert device_info_dict(entity.device_info)["identifiers"] == {(DOMAIN, device.unique_id)}
         assert entity.translation_key == "temperature_calibration"
         assert entity.entity_category == EntityCategory.DIAGNOSTIC
         assert entity.native_unit_of_measurement == "°C"
@@ -365,7 +366,7 @@ class TestThermostatTemperatureSensor:
         coord.data.climate_devices[device.unique_id] = device
         entity = SalusThermostatTemperatureSensor(coord, device.unique_id)
         assert entity.unique_id == f"{device.unique_id}_temperature"
-        assert entity.device_info["identifiers"] == {(DOMAIN, device.unique_id)}
+        assert device_info_dict(entity.device_info)["identifiers"] == {(DOMAIN, device.unique_id)}
         assert entity.translation_key == "temperature"
         assert entity.native_unit_of_measurement == "°C"
         assert entity.device_class == SensorDeviceClass.TEMPERATURE
@@ -449,7 +450,7 @@ class TestMiniTrvSensors:
         assert entity.device_class == SensorDeviceClass.TEMPERATURE
         assert entity.state_class == SensorStateClass.MEASUREMENT
         assert entity.entity_category is None
-        assert (DOMAIN, "trv_001") in entity.device_info["identifiers"]
+        assert (DOMAIN, "trv_001") in device_info_dict(entity.device_info)["identifiers"]
 
     def test_trv_signal_sensors_are_diagnostic(self):
         rssi = make_sensor_device(

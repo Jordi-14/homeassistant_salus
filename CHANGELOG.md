@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.13b3 - 2026-12-10
+
+- Keep Home Assistant 2024.11.0 as the minimum. Test the latest release
+  (2026.12.0) through Home Assistant core's `pytest-homeassistant` plugin and
+  the minimum through the pinned `pytest-homeassistant-custom-component`; CI
+  retains all five Home Assistant versions.
+- Build the device info as a `DeviceInfo` in one call. Home Assistant 2026.12
+  turns device infos into dataclasses and deprecates dict-style use; older
+  versions keep their `TypedDict` and the `via_device` fallback.
+- Type platform setups with `AddConfigEntryEntitiesCallback`, falling back to
+  `AddEntitiesCallback` before Home Assistant 2025.2.
+- Import probatio, Home Assistant's validation library since 2026.11, falling
+  back to voluptuous on older versions.
+
 ## 0.9.13b2 - 2026-12-09
 
 - Require client 0.9.0b2 for automatic recovery of online MiniTRVs whose status
@@ -16,6 +30,7 @@
   follow the client's reported capabilities.
 - Test Home Assistant 2026.12.0 with its matching official test plugin, keeping
   the existing compatibility matrix and minimum HA 2024.11.0.
+
 
 ## 0.9.12 - 2026-11-08
 
