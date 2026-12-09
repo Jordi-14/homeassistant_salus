@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.9.13
+## 0.9.13b3 - 2026-12-10
 
 - Keep Home Assistant 2024.11.0 as the minimum. Test the latest release
   (2026.12.0) through Home Assistant core's `pytest-homeassistant` plugin and
   the minimum through the pinned `pytest-homeassistant-custom-component`; CI
-  runs both jobs.
+  retains all five Home Assistant versions.
 - Build the device info as a `DeviceInfo` in one call. Home Assistant 2026.12
   turns device infos into dataclasses and deprecates dict-style use; older
   versions keep their `TypedDict` and the `via_device` fallback.
@@ -13,6 +13,24 @@
   `AddEntitiesCallback` before Home Assistant 2025.2.
 - Import probatio, Home Assistant's validation library since 2026.11, falling
   back to voluptuous on older versions.
+
+## 0.9.13b2 - 2026-12-09
+
+- Require client 0.9.0b2 for automatic recovery of online MiniTRVs whose status
+  is missing after a gateway restart. Recovery makes an initial status request
+  and up to four retries with increasing delays, stopping when status returns.
+- Periodic MiniTRV report scheduling remains disabled by default; this release
+  does not add a Home Assistant option for the client's optional interval.
+
+## 0.9.13b1 - 2026-12-06
+
+- Require client 0.9.0b1 for ALTHRSQ800WRF command support (#76).
+- Give Altech controllers separate heating/cooling/off and schedule/manual/Eco
+  controls, preserving the previous preset when leaving standby. Fan controls
+  follow the client's reported capabilities.
+- Test Home Assistant 2026.12.0 with its matching official test plugin, keeping
+  the existing compatibility matrix and minimum HA 2024.11.0.
+
 
 ## 0.9.12 - 2026-11-08
 

@@ -43,7 +43,7 @@ notices remain preserved in that file, with project attribution in [NOTICE](NOTI
 Tests run on Home Assistant core's own test plugin, `pytest-homeassistant`,
 which is versioned like Home Assistant and pulls in the matching release. In a
 Python 3.14.2+ environment, `pip install -r requirements_test.txt` installs it
-for Home Assistant 2026.12.0 (its beta until that release is out). Don't
+for Home Assistant 2026.12.0. Don't
 install the old `pytest-homeassistant-custom-component` next to it; see the
 [official package](https://github.com/home-assistant/core/tree/dev/packages/pytest-homeassistant).
 

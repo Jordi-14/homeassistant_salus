@@ -144,7 +144,7 @@ For detailed support status, entity coverage, and known limitations, see
 
 | Category | Devices |
 |---|---|
-| **Climate** | HTRP-RF(50), TS600, VS10WRF/VS10BRF, VS20WRF/VS20BRF, SQ610, SQ610RF, FC600, TRV3RF |
+| **Climate** | HTRP-RF(50), TS600, VS10WRF/VS10BRF, VS20WRF/VS20BRF, SQ610, SQ610RF, FC600, TRV3RF, ALTHRSQ800WRF (0.9.13b1) |
 | **Binary sensors** | SW600, WLS600, OS600, SD600, RX10RF, SmokeSensor-EM, TRV10RFM (reported as it600MINITRV) |
 | **Temperature sensors** | PS600, TRV10RFM (cached reading, see [Sensors](#sensors)) |
 | **Switches** | SP600, SPE600, SR600, RS600 relay endpoints |
