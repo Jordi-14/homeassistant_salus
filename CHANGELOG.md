@@ -12,6 +12,14 @@
 - Diagnostics include the current MiniTRV refresh interval.
 - Requires a `salus-it600-client` release with the runtime
   `IT600Gateway.mini_trv_request_report_after` setting.
+## 0.9.13b1 - 2026-12-06
+
+- Require client 0.9.0b1 for ALTHRSQ800WRF command support (#76).
+- Give Altech controllers separate heating/cooling/off and schedule/manual/Eco
+  controls, preserving the previous preset when leaving standby. Fan controls
+  follow the client's reported capabilities.
+- Test Home Assistant 2026.12.0 with its matching official test plugin, keeping
+  the existing compatibility matrix and minimum HA 2024.11.0.
 
 ## 0.9.12 - 2026-11-08
 

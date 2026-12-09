@@ -11,5 +11,5 @@
   "loggers": ["salus_it600"],
   "quality_scale": "silver",
   "requirements": ["salus-it600-client @ git+https://github.com/j5bart/salus-it600-client.git@feature/add-regular-trv-polling"],
-  "version": "0.9.12"
+  "version": "0.9.13b1"
 }
