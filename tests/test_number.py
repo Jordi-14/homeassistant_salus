@@ -21,6 +21,7 @@ from custom_components.salus.number import (
     async_setup_entry,
 )
 from tests.conftest import FakeCoordinator, make_binary_sensor_device
+from tests.ha_helpers import device_info_dict
 
 
 def _make_trv(unique_id: str = "trv-1", **kwargs):
@@ -114,7 +115,10 @@ class TestSalusMiniTrvRefreshIntervalNumberProperties:
 
         assert entity.translation_key == "mini_trv_refresh_interval"
         assert entity.entity_category == EntityCategory.CONFIG
-        assert entity.device_info == {"identifiers": {(DOMAIN, "gateway-1")}}
+        # Only identifiers: the gateway device keeps its own name and details.
+        assert device_info_dict(entity.device_info) == {
+            "identifiers": {(DOMAIN, "gateway-1")}
+        }
         assert entity.native_value == 0
         assert entity.native_min_value == 0
         assert entity.native_max_value == 1440

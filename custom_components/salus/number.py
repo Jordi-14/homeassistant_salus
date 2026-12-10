@@ -17,8 +17,7 @@ from homeassistant.components.number import NumberMode, RestoreNumber
 from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.device_registry import DeviceInfo
 from salus_it600.device_models import MODEL_MINI_TRV
 
 from .const import (
@@ -27,6 +26,7 @@ from .const import (
     MIN_MINI_TRV_REFRESH_INTERVAL_MINUTES,
 )
 from .coordinator import SalusConfigEntry, SalusData, SalusDataUpdateCoordinator
+from .entity import AddConfigEntryEntitiesCallback
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ def _has_mini_trv(data: SalusData | None) -> bool:
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: SalusConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Salus number entities from a config entry."""
     coordinator = config_entry.runtime_data.coordinator
