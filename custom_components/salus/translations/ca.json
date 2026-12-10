@@ -106,6 +106,22 @@
                 "name": "Bloqueig del teclat"
             }
         },
+        "switch": {
+            "mode_schedule": {
+                "name": "Programació del mode"
+            },
+            "optimum_start": {
+                "name": "Arrencada òptima"
+            },
+            "optimum_stop": {
+                "name": "Parada òptima"
+            }
+        },
+        "number": {
+            "temperature_offset": {
+                "name": "Correcció de temperatura"
+            }
+        },
         "select": {
             "trv_mode": {
                 "name": "Mode",

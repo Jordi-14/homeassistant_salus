@@ -58,6 +58,27 @@ class FakeGateway:
     async def set_climate_device_locked(self, device_id: str, locked: bool) -> None:
         self._record("set_climate_locked", device_id, locked)
 
+    async def set_climate_schedule_enabled(self, device_id: str, enabled: bool) -> None:
+        self._record("set_climate_schedule_enabled", device_id, enabled)
+
+    async def set_climate_optimum_start(self, device_id: str, enabled: bool) -> None:
+        self._record("set_climate_optimum_start", device_id, enabled)
+
+    async def set_climate_holiday(self, device_id: str, end, **kwargs) -> None:
+        self._record("set_climate_holiday", device_id, end, kwargs)
+
+    async def cancel_climate_holiday(self, device_id: str) -> None:
+        self._record("cancel_climate_holiday", device_id)
+
+    async def set_climate_optimum_stop(self, device_id: str, enabled: bool) -> None:
+        self._record("set_climate_optimum_stop", device_id, enabled)
+
+    async def set_climate_temperature_offset(self, device_id: str, offset: float) -> None:
+        self._record("set_climate_temperature_offset", device_id, offset)
+
+    async def set_control_box_zone_damper(self, sensor_id: str, angle: int) -> None:
+        self._record("set_control_box_zone_damper", sensor_id, angle)
+
     async def set_mini_trv_mode(self, device_id: str, mode: int) -> None:
         self._record("set_mini_trv_mode", device_id, mode)
 

@@ -283,6 +283,9 @@ def _build_hvac_modes(
         modes = [HVACMode.OFF, HVACMode.HEAT]
         if capabilities.supports_cooling:
             modes.append(HVACMode.COOL)
+        # Altech SQ800 zones also report fan only and dry.
+        reported = getattr(device, "hvac_modes", None) or ()
+        modes.extend(mode for mode in (HVACMode.FAN_ONLY, HVACMode.DRY) if mode in reported)
         return modes
     modes = []
     if capabilities.supports_off:
@@ -326,6 +329,8 @@ def _effective_hvac_mode(
             or device.hvac_action == "off"
         ):
             return HVACMode.OFF
+        if device.hvac_mode in (HVACMode.FAN_ONLY, HVACMode.DRY):
+            return HVACMode(device.hvac_mode)
         if device.hvac_mode == HVACMode.COOL:
             return HVACMode.COOL
         if device.hvac_mode == HVACMode.HEAT:

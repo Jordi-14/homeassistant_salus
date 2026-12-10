@@ -106,6 +106,22 @@
                 "name": "Keypad lock"
             }
         },
+        "switch": {
+            "mode_schedule": {
+                "name": "Mode schedule"
+            },
+            "optimum_start": {
+                "name": "Optimum start"
+            },
+            "optimum_stop": {
+                "name": "Optimum stop"
+            }
+        },
+        "number": {
+            "temperature_offset": {
+                "name": "Temperature offset"
+            }
+        },
         "select": {
             "trv_mode": {
                 "name": "Mode",
