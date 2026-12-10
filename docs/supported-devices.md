@@ -15,7 +15,7 @@ entities from normalized `salus-it600-client` models whenever possible.
 | SQ610 / SQ610RF | Quantum thermostat | `climate`, humidity sensor, floor temperature sensor when reported, diagnostic binary sensors, optional `lock` | Target temperature, HVAC mode, preset mode, schedule/manual/away/off, cool mode when reported, child lock when reported | Schedule is exposed as preset `Follow Schedule`, not HVAC `Auto`. `Schedule Override` is shown only while the thermostat reports an active schedule override. |
 | FC600 | Fan-coil controller | `climate`, humidity sensor, diagnostic binary sensors, optional `lock` | Target temperature, HVAC mode, preset mode, fan mode, schedule/manual/eco/off, child lock when reported | Supports fan modes and heat/cool operation when reported by the gateway. `Schedule Override` is shown only while active. |
 | TRV3RF | Thermostatic radiator valve | `climate`, sensors, diagnostic binary sensors | Target temperature and heat/off behavior when reported | Exposed through the climate platform. |
-| ALTHRSQ800WRF | Altech room controller using thermostat sections | `climate`, humidity and battery sensors, battery problem binary sensor, optimum start / stop `switch`, temperature offset `number`, mode schedule `switch` (master only), diagnostic entities | Heating/cooling/fan only/dry/off, separate setpoints, schedule/manual/Eco, holiday (`Away` preset, `salus.set_holiday` / `salus.cancel_holiday`); fan controls when reported | Added in 0.9.13b1 with client 0.9.0b1. Current UG800/ALTHCU800 hardware validation is pending the beta test in [#76](https://github.com/Jordi-14/homeassistant_salus/issues/76). |
+| ALTHRSQ800WRF | Altech room controller using thermostat sections | `climate`, diagnostic entities | Heating/cooling/off, separate setpoints, schedule/manual/Eco; fan controls when reported | Added in 0.9.13b1 with client 0.9.0b1. Current UG800/ALTHCU800 hardware validation is pending the beta test in [#76](https://github.com/Jordi-14/homeassistant_salus/issues/76). |
 | EL600T / Elypso thermostat | Newer Zigbee 3.0-era thermostat | May appear as a generic thermostat | Under investigation | Read support may work when the gateway maps it to known thermostat fields. Write support may need model-specific client handling. |
 
 ## Sensors
@@ -23,7 +23,6 @@ entities from normalized `salus-it600-client` models whenever possible.
 | Device | Home Assistant entities | Notes |
 |---|---|---|
 | PS600 | Temperature sensor, battery sensor when reported | Standalone temperature sensor. |
-| ALTHRCU800 (Altech control box) | Zone damper min / max setting `number` entities (disabled by default), master mode, master fan, running status, error status, heat pump running time, master thermostat, signal strength; per zone: damper output (%), damper min / max angle (°) | Raw gateway values, not mapped to labels yet. Unused zones (no bound thermostat) are skipped. |
 | Thermostat humidity fields | Humidity sensor | Exposed when the thermostat reports humidity through normalized client fields. |
 | Thermostat floor probe fields | Floor temperature sensor | Exposed when the thermostat reports an external floor probe value. |
 | Smart plug metering fields | Power and energy sensors | Exposed for supported plug and relay devices that report metering data. |
