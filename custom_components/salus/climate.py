@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import Any
 
+try:
+    import probatio as vol
+except ImportError:  # Home Assistant before 2026.12
+    import voluptuous as vol
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.components.climate.const import (
     ClimateEntityFeature,
@@ -13,6 +18,10 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_platform
+from homeassistant.util import dt as dt_util
 from salus_it600.const import HoldType
 from salus_it600.device_models import (
     SQ610_HOLD_AUTO,
@@ -20,6 +29,7 @@ from salus_it600.device_models import (
     SQ610_HOLD_PERMANENT,
     SQ610_HOLD_STANDBY,
     SQ610_MODE_COOL,
+    is_altech_model,
 )
 from salus_it600.models import running_state_is_cooling
 
@@ -51,6 +61,8 @@ from .entity import AddConfigEntryEntitiesCallback, SalusEntity, async_setup_sal
 _LOGGER = logging.getLogger(__name__)
 
 PARALLEL_UPDATES = 1
+SERVICE_SET_HOLIDAY = "set_holiday"
+SERVICE_CANCEL_HOLIDAY = "cancel_holiday"
 TARGET_TEMPERATURE_CONFIRMATION_EPSILON = 0.01
 
 # Home Assistant 2026.11 renamed the climate temperature properties to native_*.
@@ -84,6 +96,8 @@ FC600_RAW_PRESET_TO_PRESET = {
     RAW_PRESET_ECO: PRESET_ECO,
     RAW_PRESET_PERMANENT_HOLD: PRESET_PERMANENT_HOLD,
     RAW_PRESET_SCHEDULE_OVERRIDE: PRESET_SCHEDULE_OVERRIDE,
+    # Altech holiday, only reported while active.
+    RAW_PRESET_AWAY: PRESET_AWAY,
 }
 EXPOSED_PRESET_TO_RAW = {
     PRESET_STANDBY: RAW_PRESET_OFF,
@@ -113,6 +127,17 @@ async def async_setup_entry(
         SalusThermostat,
         lambda data: data.climate_devices,
     )
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service(
+        SERVICE_SET_HOLIDAY,
+        {
+            vol.Required("end"): cv.datetime,
+            vol.Optional("hvac_mode"): vol.In([HVACMode.OFF, HVACMode.HEAT, HVACMode.COOL]),
+            vol.Optional(ATTR_TEMPERATURE): vol.All(vol.Coerce(float), vol.Range(min=5, max=35)),
+        },
+        "async_set_holiday",
+    )
+    platform.async_register_entity_service(SERVICE_CANCEL_HOLIDAY, {}, "async_cancel_holiday")
 
 
 class SalusThermostat(SalusEntity, ClimateEntity):
@@ -292,10 +317,54 @@ class SalusThermostat(SalusEntity, ClimateEntity):
                 None,
             ),
         }
+        for name in ("holiday_start", "holiday_end"):
+            value = getattr(device, name, None)
+            if isinstance(value, datetime):
+                attributes[name] = value.isoformat()
         extra = getattr(device, "extra_state_attributes", None)
         if isinstance(extra, dict):
             attributes.update(extra)
         return attributes
+
+    def _require_altech(self) -> None:
+        """Raise when the thermostat has no Altech holiday mode."""
+        if not is_altech_model(self._device_attr("model")):
+            raise ServiceValidationError(
+                f"Salus device {self._device_id} does not support holidays (Altech thermostats only)"
+            )
+
+    async def async_set_holiday(
+        self,
+        end: datetime,
+        hvac_mode: str | None = None,
+        temperature: float | None = None,
+    ) -> None:
+        """Start an Altech holiday now, until ``end``."""
+        self._require_altech()
+        # The thermostat keeps the gateway's local time, assumed to be Home Assistant's
+        # time zone: send naive local dates.
+        local_end = dt_util.as_local(end).replace(tzinfo=None) if end.tzinfo else end
+        start = dt_util.now().replace(tzinfo=None, microsecond=0)
+        await self._async_run_gateway_command(
+            "set holiday",
+            lambda: self.coordinator.gateway.set_climate_holiday(
+                self._device_id,
+                local_end,
+                hvac_mode=None if hvac_mode is None else str(hvac_mode),
+                temperature=temperature,
+                start=start,
+            ),
+        )
+        await self.coordinator.async_request_debounced_refresh()
+
+    async def async_cancel_holiday(self) -> None:
+        """End the Altech holiday: back to the schedule."""
+        self._require_altech()
+        await self._async_run_gateway_command(
+            "cancel holiday",
+            lambda: self.coordinator.gateway.cancel_climate_holiday(self._device_id),
+        )
+        await self.coordinator.async_request_debounced_refresh()
 
     def _current_sq610_preset_mode(self) -> str | None:
         """Return the active non-standby SQ610 preset from normalized state."""
@@ -634,6 +703,10 @@ class SalusThermostat(SalusEntity, ClimateEntity):
 
         if preset_mode == PRESET_SCHEDULE_OVERRIDE:
             return
+        if preset_mode == PRESET_AWAY and is_altech_model(self._device_attr("model")):
+            raise ServiceValidationError(
+                "The Altech holiday needs an end date: start it with the salus.set_holiday action"
+            )
 
         raw_preset_mode = EXPOSED_PRESET_TO_RAW.get(preset_mode)
         if raw_preset_mode is None:

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Altech air-to-air heat pump** (needs the matching client release): fan only
+  and dry modes; the master zone's mode change makes the other zones follow;
+  mode schedule switch on the master; humidity, battery level and battery
+  problem; optimum start / stop switches; temperature offset number; holiday as
+  the `Away` preset with `salus.set_holiday` / `salus.cancel_holiday`;
+  ALTHRCU800 control box sensors, zone damper sensors and min / max setters
+  (disabled by default).
+
 ## 0.9.13b3 - 2026-12-10
 
 - Keep Home Assistant 2024.11.0 as the minimum. Test the latest release

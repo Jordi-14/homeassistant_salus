@@ -63,7 +63,9 @@ def writes(coordinator):
 
 def test_separate_modes_and_presets_without_inventing_fan_controls():
     entity, _, _ = thermostat()
-    assert entity.hvac_modes == [HVACMode.OFF, HVACMode.HEAT, HVACMode.COOL]
+    assert entity.hvac_modes == [
+        HVACMode.OFF, HVACMode.HEAT, HVACMode.COOL, HVACMode.FAN_ONLY, HVACMode.DRY,
+    ]
     assert entity.preset_modes == [
         PRESET_PERMANENT_HOLD, PRESET_FOLLOW_SCHEDULE, PRESET_ECO,
     ]
@@ -117,3 +119,16 @@ async def test_temperature_uses_the_correct_system_setpoint(mode, key):
     entity, coordinator, _ = thermostat(mode=mode)
     await entity.async_set_temperature(temperature=21.5)
     assert writes(coordinator) == [{"sTherS": {key: 2150}}]
+
+
+@pytest.mark.parametrize("system_mode,hvac_mode", [(7, HVACMode.FAN_ONLY), (8, HVACMode.DRY)])
+def test_fan_only_and_dry_are_reported(system_mode, hvac_mode):
+    entity, _, _ = thermostat(hold=0, mode=system_mode)
+    assert entity.hvac_mode == hvac_mode
+
+
+@pytest.mark.parametrize("hvac_mode,system_mode", [(HVACMode.FAN_ONLY, 7), (HVACMode.DRY, 8)])
+async def test_fan_only_and_dry_are_written(hvac_mode, system_mode):
+    entity, coordinator, _ = thermostat(hold=0)
+    await entity.async_set_hvac_mode(hvac_mode)
+    assert writes(coordinator) == [{"sTherS": {"SetSystemMode": system_mode}}]

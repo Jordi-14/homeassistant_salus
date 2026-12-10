@@ -14,6 +14,7 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform.SENSOR,
     Platform.LOCK,
     Platform.SELECT,
+    Platform.NUMBER,
 )
 
 CONF_SCAN_INTERVAL = "scan_interval"

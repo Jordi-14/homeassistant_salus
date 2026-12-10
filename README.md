@@ -32,6 +32,11 @@ cooling, schedules, and hold states:
   not HVAC `Auto`. Presets are `Follow Schedule`, `Permanent Hold`, and `Eco`
   when the device reports Eco support; `Schedule Override` is shown only while
   active. Fan modes are `auto`, `high`, `medium`, `low`, and `off`.
+- **Altech ALTHRSQ800WRF zone thermostats** (air-to-air heat pump) — like
+  FC600, with `Fan only` and `Dry` modes as well. Changing the mode of the
+  master zone makes the other zones follow, as in the Altech app. During a
+  holiday the preset shows `Away`, with `holiday_start` / `holiday_end`
+  attributes.
 
 ### Sensors
 
@@ -45,6 +50,8 @@ cooling, schedules, and hold states:
 | **Signal strength** | Last reported RSSI for supported thermostats, TRVs, and wiring centres (dBm, diagnostic) |
 | **Link quality** | Last reported LQI for supported thermostats, TRVs, and wiring centres (0-255, diagnostic) |
 | **Temperature calibration** | SQ610 temperature offset from the thermostat's Advanced Settings (°C, diagnostic, read-only) |
+| **Altech control box** | ALTHRCU800 master mode, master fan, running status, error status, heat pump running time, master thermostat, signal strength (raw gateway values) |
+| **Altech zone dampers** | Per zone: damper output (%), damper min and max opening angles (°, diagnostic) |
 
 > [!NOTE]
 > The TRV10RFM (`it600MINITRV`) temperature is a cached reading: the integration keeps the last value the TRV reported until it sends a new one. The TRV reports irregularly, and gaps of 4 to 8 hours have been seen on real hardware, so the regular Home Assistant poll does not guarantee a fresh TRV temperature. Sending a command to the TRV (for example changing its mode) usually triggers a new report. See [supported devices](docs/supported-devices.md) for details.
@@ -72,6 +79,14 @@ One cover entity per RS600 roller shutter or blind. Supports **open**, **close**
 
 One switch entity per smart plug or relay (SP600, SPE600, SR600, and RS600 relay endpoints). Supports **on/off** control. Double-switch devices are exposed as separate entities.
 
+Altech thermostats also get configuration switches:
+
+| Switch | Description |
+|---|---|
+| **Mode schedule** | Master zone only: turns the Altech mode schedule on or off |
+| **Optimum start** | Starts early so the room reaches the setpoint when the schedule starts |
+| **Optimum stop** | Stops early before the schedule ends, to save energy |
+
 ### Locks
 
 One lock entity per thermostat that supports child lock. Allows **locking/unlocking** the thermostat keypad.
@@ -81,6 +96,20 @@ One lock entity per thermostat that supports child lock. Allows **locking/unlock
 | Select | Description |
 |---|---|
 | **Mode** | it600MINITRV mode: **Auto** (follow the paired thermostat), **Manual on (open)**, or **Manual off (closed)**. Shows as unknown while the TRV reports a mode it entered on its own |
+
+### Numbers
+
+| Number | Description |
+|---|---|
+| **Temperature offset** | Altech thermostats: offset added to the measured temperature (-3.0 to 3.0 °C) |
+| **Zone damper min / max setting** | Altech control box: each zone damper's minimum and maximum opening angle (0-90°). **Disabled by default**: it changes the airflow of the installation |
+
+### Services
+
+| Service | Description |
+|---|---|
+| `salus.set_holiday` | Altech thermostats: start a holiday now until an end date, with an optional holiday mode (off / heat / cool) and temperature. Target every zone for the whole house, as the Altech app does |
+| `salus.cancel_holiday` | Altech thermostats: end the holiday (selecting **Follow Schedule** does the same) |
 
 ## Installation
 
@@ -145,6 +174,7 @@ For detailed support status, entity coverage, and known limitations, see
 | Category | Devices |
 |---|---|
 | **Climate** | HTRP-RF(50), TS600, VS10WRF/VS10BRF, VS20WRF/VS20BRF, SQ610, SQ610RF, FC600, TRV3RF, ALTHRSQ800WRF (0.9.13b1) |
+| **Heat pump zoning** | Altech ALTHRCU800 control box (sensors, zone dampers) |
 | **Binary sensors** | SW600, WLS600, OS600, SD600, RX10RF, SmokeSensor-EM, TRV10RFM (reported as it600MINITRV) |
 | **Temperature sensors** | PS600, TRV10RFM (cached reading, see [Sensors](#sensors)) |
 | **Switches** | SP600, SPE600, SR600, RS600 relay endpoints |
@@ -181,6 +211,14 @@ The SQ610 Quantum thermostat has additional handling:
 - Floor temperature from external probe (`OUTSensorProbe`)
 
 Selecting **Follow Schedule** returns the thermostat to the schedule configured in the Salus Smart Home app.
+
+### Altech notes
+
+- One zone thermostat is the **master** (`sComm.HVACMaster`): its mode drives
+  the other zones, and only it carries the mode schedule switch.
+- Each zone reports humidity, battery level and a battery alarm.
+- The control box sensors are raw gateway values, not mapped to labels yet.
+- Protocol details: the client's `docs/altech-sq800.md`.
 
 ## Troubleshooting
 
