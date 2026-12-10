@@ -40,11 +40,57 @@ does not itself switch an old Salus fork to this repository. Check the installed
 repository URL first.
 
 The Marketplace blocks uninstalling a configured integration unless its setup is
-also removed. **Delete and uninstall** removes devices and entities too, so do
-not use it as a way to preserve the old Salus configuration during a fork switch.
-Back up Home Assistant and open a Support / Bug issue with the old repository URL,
-integration version and HA version before changing the download source, so the
-migration can be checked for your installation.
+also removed. **Delete and uninstall** removes devices and entities too. Keep
+the existing Salus integration entry when changing the download source.
+
+#### Verified ownership transfer on Home Assistant 2026.12
+
+Two users have confirmed the following procedure on Home Assistant OS:
+
+- [HA 2026.12.0, issue #69](https://github.com/Jordi-14/homeassistant_salus/issues/69#issuecomment-7577922163): all 48 existing entity IDs were preserved; 20 additional MiniTRV entities appeared.
+- [HA 2026.12.1, issue #71](https://github.com/Jordi-14/homeassistant_salus/issues/71#issuecomment-7581179365): all 91 entities retained their entity IDs, unique IDs and device IDs; all 26 devices retained their IDs. Heating automations continued working.
+
+In both cases, the maintained Jordi-14 code was **already installed manually**,
+but Marketplace still recorded the old epoplavskis repository as installed.
+These reports verify correcting that repository ownership without deleting the
+Salus setup. They do not establish that every device identity is preserved in
+a direct upgrade from unmodified 0.5.3, or verify the procedure on HA 2026.11.
+For those cases, open a Support / Bug issue with your exact HA version, installed
+code version, device models and any local modifications before proceeding.
+
+1. Take a full Home Assistant backup that you can restore. Note the entity IDs
+   used by your automations and dashboards.
+2. Temporarily **disable**, rather than delete, the existing Salus integration
+   entry under **Settings > Devices & services**. Keep the gateway configuration.
+3. Move the entire `custom_components/salus` folder outside `custom_components`,
+   for example alongside `configuration.yaml` as `salus-before-migration`.
+   Choose a new backup name if that name already exists. Keep the moved folder
+   intact. The original path must be absent, not an empty folder or a symlink.
+4. **Do not restart Home Assistant yet.** Open the Marketplace integration entry
+   under **Settings > Devices & services** and choose **Reload** in its three-dot
+   menu. If searching the integrations list does not find it, open
+   `/config/integrations/integration/marketplace` on your Home Assistant instance.
+5. Check Marketplace: the old `epoplavskis/homeassistant_salus` listing must no
+   longer be installed. Search for **Salus iT600** and confirm the maintained
+   listing links to **Jordi-14/homeassistant_salus**. If the old listing still
+   owns the folder or installation is blocked, stop and restore the moved folder
+   before any HA restart. Report the exact Marketplace error.
+6. Install the maintained listing's **stable 0.9.12** through Marketplace. Let it
+   recreate `custom_components/salus`; do not overwrite it with the backup.
+   Check that `manifest.json` shows version `0.9.12`, the Jordi-14 repository and
+   `salus-it600-client==0.8.0`. This is the stable version used in both reports;
+   a beta is not required for the ownership transfer.
+7. After installation finishes, restart Home Assistant and re-enable the
+   existing Salus entry. Do not add a second gateway or re-pair devices.
+8. Check existing entity IDs, device associations, dashboards and heating
+   automations. Confirm Marketplace shows the Jordi-14 listing installed and
+   can check for updates. Additional entities can appear. The old repository's
+   Marketplace update entity may be replaced; it is separate from Salus devices.
+
+Keep the moved folder outside `custom_components` until checks are complete.
+If you stop before the new files are installed, restore the moved folder before
+restarting HA. Restore the full backup if the completed migration has unexpected
+results. Do not edit `.storage` to perform this procedure.
 
 ### Home Assistant 2026.10 and earlier: HACS
 
