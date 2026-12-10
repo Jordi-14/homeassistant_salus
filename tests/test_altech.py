@@ -81,10 +81,15 @@ def test_standby_keeps_its_reported_target_and_normal_limits():
     assert (entity.min_temp, entity.max_temp) == (19.0, 31.0)
 
 
-async def test_off_uses_the_altech_hold_section():
+async def test_off_writes_system_mode_zero_like_the_altech_app():
     entity, coordinator, _ = thermostat()
     await entity.async_set_hvac_mode(HVACMode.OFF)
-    assert writes(coordinator) == [{"sComm": {"SetHoldType": 7}}]
+    assert writes(coordinator) == [{"sTherS": {"SetSystemMode": 0}}]
+
+
+def test_zone_switched_off_from_the_altech_app_shows_off():
+    entity, _, _ = thermostat(hold=0, mode=0)
+    assert entity.hvac_mode == HVACMode.OFF
 
 
 @pytest.mark.parametrize("mode,system_mode", [(HVACMode.HEAT, 4), (HVACMode.COOL, 3)])
