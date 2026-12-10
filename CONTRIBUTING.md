@@ -40,13 +40,18 @@ notices remain preserved in that file, with project attribution in [NOTICE](NOTI
 
 ## Local Checks
 
-For Home Assistant through 2026.10, `requirements_test.txt` installs the legacy
-test plugin. Home Assistant 2026.11 uses the official `pytest-homeassistant`
-package. In a separate Python 3.14.2+ environment, install
-`requirements_test_base.txt`, Home Assistant 2026.11.0, and the official helpers
-from the same stable HA release. The CI matrix pins the exact source commit
-while the matching stable wheel is unavailable. Install only one test plugin
-in each environment; see the [official migration guide](https://github.com/home-assistant/core/tree/2026.11.0/packages/pytest-homeassistant).
+Tests run on Home Assistant core's own test plugin, `pytest-homeassistant`,
+which is versioned like Home Assistant and pulls in the matching release. In a
+Python 3.14.2+ environment, `pip install -r requirements_test.txt` installs it
+for Home Assistant 2026.12.0. Don't
+install the old `pytest-homeassistant-custom-component` next to it; see the
+[official package](https://github.com/home-assistant/core/tree/dev/packages/pytest-homeassistant).
+
+CI also tests the minimum version from `hacs.json` (Home Assistant 2024.11.0 on
+Python 3.12), which predates that plugin. To reproduce that job, use a separate
+Python 3.12 environment and install the requirements listed for it in
+`.github/workflows/ci.yml` (`requirements_test_base.txt` plus the pinned
+`pytest-homeassistant-custom-component`).
 
 Run these before opening a pull request:
 

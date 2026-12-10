@@ -13,6 +13,7 @@ from custom_components.salus.const import DOMAIN
 from custom_components.salus.coordinator import SalusData
 from custom_components.salus.cover import SalusCover
 from tests.conftest import FakeCoordinator, make_cover_device
+from tests.ha_helpers import device_info_dict
 
 
 def _coordinator_with_covers(*devices):
@@ -93,7 +94,7 @@ class TestSalusCoverProperties:
         device = make_cover_device(unique_id="cover_001", model="RS600")
         coord = _coordinator_with_covers(device)
         entity = SalusCover(coord, "cover_001")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert info["manufacturer"] == "SALUS"
         assert info["model"] == "RS600"
         assert (DOMAIN, "cover_001") in info["identifiers"]

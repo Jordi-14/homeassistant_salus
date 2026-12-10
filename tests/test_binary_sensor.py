@@ -8,6 +8,7 @@ from custom_components.salus.binary_sensor import SalusBinarySensor
 from custom_components.salus.const import DOMAIN
 from custom_components.salus.coordinator import SalusData
 from tests.conftest import FakeCoordinator, make_binary_sensor_device
+from tests.ha_helpers import device_info_dict
 
 
 def _coordinator_with_binary_sensors(*devices):
@@ -76,7 +77,7 @@ class TestSalusBinarySensorProperties:
         device = make_binary_sensor_device(unique_id="binary_001", model="SW600")
         coord = _coordinator_with_binary_sensors(device)
         entity = SalusBinarySensor(coord, "binary_001")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert info["manufacturer"] == "SALUS"
         assert info["model"] == "SW600"
         assert (DOMAIN, "binary_001") in info["identifiers"]
@@ -113,7 +114,7 @@ class TestSalusBinarySensorParentDevice:
         device = self._error_device()
         coord = _coordinator_with_binary_sensors(device)
         entity = SalusBinarySensor(coord, device.unique_id)
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert (DOMAIN, "climate_001") in info["identifiers"]
         # Should only provide identifiers, not override parent device name
         assert "name" not in info
@@ -240,4 +241,4 @@ class TestMiniTrvBinarySensors:
         assert entity.translation_key == "problem"
         assert entity.entity_category == EntityCategory.DIAGNOSTIC
         assert entity.extra_state_attributes == {"errors": ["Gear issue"]}
-        assert (DOMAIN, "trv_001") in entity.device_info["identifiers"]
+        assert (DOMAIN, "trv_001") in device_info_dict(entity.device_info)["identifiers"]

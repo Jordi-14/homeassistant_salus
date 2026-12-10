@@ -48,6 +48,7 @@ from custom_components.salus.climate import SalusThermostat
 from custom_components.salus.const import DOMAIN
 from custom_components.salus.coordinator import SalusData
 from tests.conftest import FakeCoordinator, make_climate_device, make_fc600_device
+from tests.ha_helpers import device_info_dict
 
 # Home Assistant 2026.11 renamed these climate properties to native_*.
 HA_HAS_NATIVE_CLIMATE_TEMPERATURES = hasattr(ClimateEntity, "native_temperature_unit")
@@ -327,7 +328,7 @@ class TestSQ610Properties:
         device = make_climate_device(unique_id="climate_001", model="SQ610RF")
         coord = _coordinator_with_climate(device)
         entity = SalusThermostat(coord, "climate_001")
-        info = entity.device_info
+        info = device_info_dict(entity.device_info)
         assert info["manufacturer"] == "SALUS"
         assert info["model"] == "SQ610RF"
         assert (DOMAIN, "climate_001") in info["identifiers"]
