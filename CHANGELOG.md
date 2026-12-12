@@ -16,6 +16,17 @@
 - Diagnostics include the current MiniTRV refresh interval.
 - Requires a `salus-it600-client` release with the runtime
   `IT600Gateway.mini_trv_request_report_after` setting.
+- **Altech air-to-air heat pump** (needs the matching client release): fan only
+  and dry modes, with the fan and drying actions; off is SystemMode 0, as the
+  Altech app writes it; follower zones offer only off and the master zone's
+  mode, and turning a zone on resumes its last mode; the master zone's mode
+  change makes the other zones follow; mode schedule switch on the master;
+  humidity, battery level and battery problem; optimum start / stop switches;
+  temperature offset number; holiday as the `Away` preset with
+  `salus.set_holiday` / `salus.cancel_holiday`; ALTHRCU800 control box sensors,
+  zone damper sensors and min / max setters (disabled by default). Holiday,
+  optimum start / stop, temperature offset and damper writes are beta: they
+  follow the captures but are still being tested on hardware.
 
 ## 0.9.13b3 - 2026-12-10
 
