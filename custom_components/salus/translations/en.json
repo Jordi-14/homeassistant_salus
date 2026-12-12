@@ -106,7 +106,21 @@
                 "name": "Keypad lock"
             }
         },
+        "switch": {
+            "mode_schedule": {
+                "name": "Mode schedule"
+            },
+            "optimum_start": {
+                "name": "Optimum start"
+            },
+            "optimum_stop": {
+                "name": "Optimum stop"
+            }
+        },
         "number": {
+            "temperature_offset": {
+                "name": "Temperature offset"
+            },
             "mini_trv_refresh_interval": {
                 "name": "MiniTRV refresh interval"
             }
@@ -149,6 +163,30 @@
             "temperature_calibration": {
                 "name": "Temperature calibration"
             }
+        }
+    },
+    "services": {
+        "set_holiday": {
+            "name": "Set holiday",
+            "description": "Altech thermostats only. Start a holiday now, until the end date. During the holiday the thermostat applies the holiday mode and temperature. Target every zone thermostat to put the whole house on holiday, as the Altech app does.",
+            "fields": {
+                "end": {
+                    "name": "End",
+                    "description": "When the holiday ends."
+                },
+                "hvac_mode": {
+                    "name": "Holiday mode",
+                    "description": "Mode during the holiday. Off keeps frost protection. Leave empty to keep the current setting."
+                },
+                "temperature": {
+                    "name": "Holiday temperature",
+                    "description": "Setpoint during the holiday: the cooling one in cool mode, the heating one otherwise. Needs a holiday mode. Leave empty to keep the current setting."
+                }
+            }
+        },
+        "cancel_holiday": {
+            "name": "Cancel holiday",
+            "description": "Altech thermostats only. End the holiday and go back to the schedule."
         }
     }
 }

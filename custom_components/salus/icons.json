@@ -15,7 +15,21 @@
         }
       }
     },
+    "switch": {
+      "mode_schedule": {
+        "default": "mdi:calendar-clock"
+      },
+      "optimum_start": {
+        "default": "mdi:clock-start"
+      },
+      "optimum_stop": {
+        "default": "mdi:clock-end"
+      }
+    },
     "number": {
+      "temperature_offset": {
+        "default": "mdi:thermometer-plus"
+      },
       "mini_trv_refresh_interval": {
         "default": "mdi:timer-sync-outline"
       }

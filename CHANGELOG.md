@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.13b4 - 2026-12-13
 
 - it600MINITRV: add a **MiniTRV refresh interval** number on the gateway
   device (configuration; 0 = no scheduled refresh, the default, or 1-1440
@@ -14,8 +14,18 @@
   report straight away, retrying a few times, whatever the refresh interval
   (including 0).
 - Diagnostics include the current MiniTRV refresh interval.
-- Requires a `salus-it600-client` release with the runtime
-  `IT600Gateway.mini_trv_request_report_after` setting.
+- Require published client `salus-it600-client==0.9.0b3`.
+- **Altech air-to-air heat pump**: fan only
+  and dry modes, with the fan and drying actions; off is SystemMode 0, as the
+  Altech app writes it; follower zones offer only off and the master zone's
+  mode, and turning a zone on resumes its last mode; the master zone's mode
+  change makes the other zones follow; mode schedule switch on the master;
+  humidity, battery level and battery problem; optimum start / stop switches;
+  temperature offset number; holiday as the `Away` preset with
+  `salus.set_holiday` / `salus.cancel_holiday`; ALTHRCU800 control box sensors,
+  zone damper sensors and min / max setters (disabled by default). Holiday,
+  optimum start / stop, temperature offset and damper writes are beta: they
+  follow the captures but are still being tested on hardware.
 
 ## 0.9.13b3 - 2026-12-10
 

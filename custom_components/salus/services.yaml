@@ -1,0 +1,32 @@
+set_holiday:
+  target:
+    entity:
+      integration: salus
+      domain: climate
+  fields:
+    end:
+      required: true
+      selector:
+        datetime:
+    hvac_mode:
+      required: false
+      selector:
+        select:
+          options:
+            - "off"
+            - heat
+            - cool
+    temperature:
+      required: false
+      selector:
+        number:
+          min: 5
+          max: 35
+          step: 0.5
+          unit_of_measurement: "°C"
+
+cancel_holiday:
+  target:
+    entity:
+      integration: salus
+      domain: climate

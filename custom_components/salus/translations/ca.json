@@ -106,7 +106,21 @@
                 "name": "Bloqueig del teclat"
             }
         },
+        "switch": {
+            "mode_schedule": {
+                "name": "Programació del mode"
+            },
+            "optimum_start": {
+                "name": "Arrencada òptima"
+            },
+            "optimum_stop": {
+                "name": "Parada òptima"
+            }
+        },
         "number": {
+            "temperature_offset": {
+                "name": "Correcció de temperatura"
+            },
             "mini_trv_refresh_interval": {
                 "name": "Interval d'actualització dels MiniTRV"
             }
@@ -149,6 +163,30 @@
             "temperature_calibration": {
                 "name": "Calibratge de temperatura"
             }
+        }
+    },
+    "services": {
+        "set_holiday": {
+            "name": "Activa les vacances",
+            "description": "Només termòstats Altech. Comença unes vacances ara, fins a la data de fi. Durant les vacances el termòstat aplica el mode i la temperatura de vacances. Selecciona tots els termòstats de zona per posar tota la casa en vacances, com fa l'app Altech.",
+            "fields": {
+                "end": {
+                    "name": "Fi",
+                    "description": "Quan acaben les vacances."
+                },
+                "hvac_mode": {
+                    "name": "Mode de vacances",
+                    "description": "Mode durant les vacances. Apagat manté la protecció antigel. Deixa-ho buit per mantenir el valor actual."
+                },
+                "temperature": {
+                    "name": "Temperatura de vacances",
+                    "description": "Consigna durant les vacances: la de refrigeració en mode fred, la de calefacció si no. Necessita un mode de vacances. Deixa-ho buit per mantenir el valor actual."
+                }
+            }
+        },
+        "cancel_holiday": {
+            "name": "Cancel·la les vacances",
+            "description": "Només termòstats Altech. Acaba les vacances i torna a la programació."
         }
     }
 }
