@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.13 - 2026-12-13
+
+- Release all changes from 0.9.13b1–b4 as stable, including Altech controls, MiniTRV recovery and optional refresh intervals, and HA compatibility updates.
+- Require stable client 0.9.0 with the EL600T heating-target fix and improved humidity, voltage and signal diagnostics.
+- Give EL600T battery voltage its own translated diagnostic measurement and history. The old estimated battery-percentage entity may become unavailable; check dependent automations.
+- Advanced Altech writes still await hardware testing; damper controls remain disabled by default. EL600T mode, schedule and lock writes remain unverified.
+
 ## 0.9.13b4 - 2026-12-13
 
 - it600MINITRV: add a **MiniTRV refresh interval** number on the gateway
