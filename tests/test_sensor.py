@@ -158,6 +158,26 @@ class TestSalusBatterySensor:
         assert entity.translation_key == "battery"
 
 
+def test_battery_voltage_is_a_separate_diagnostic_measurement():
+    device = make_sensor_device(
+        unique_id="climate_001_battery_voltage",
+        name="Living Room Battery voltage",
+        state=3.8,
+        unit_of_measurement="V",
+        device_class="voltage",
+        parent_unique_id="climate_001",
+        entity_category="diagnostic",
+    )
+    entity = SalusSensor(_coordinator_with_sensors(device), device.unique_id)
+    assert entity.translation_key == "battery_voltage"
+    assert entity.native_value == 3.8
+    assert entity.native_unit_of_measurement == "V"
+    assert entity.device_class == SensorDeviceClass.VOLTAGE
+    assert entity.state_class == SensorStateClass.MEASUREMENT
+    assert entity.entity_category == EntityCategory.DIAGNOSTIC
+    assert (DOMAIN, "climate_001") in device_info_dict(entity.device_info)["identifiers"]
+
+
 class TestSalusSignalSensors:
     """Signal diagnostics have names, numeric statistics and parent grouping."""
 

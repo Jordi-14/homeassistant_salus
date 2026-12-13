@@ -19,6 +19,7 @@ STATE_CLASS_BY_DEVICE_CLASS = {
     "power": SensorStateClass.MEASUREMENT,
     "signal_strength": SensorStateClass.MEASUREMENT,
     "temperature": SensorStateClass.MEASUREMENT,
+    "voltage": SensorStateClass.MEASUREMENT,
     "energy": SensorStateClass.TOTAL_INCREASING,
 }
 

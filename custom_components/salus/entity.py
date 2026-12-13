@@ -43,6 +43,7 @@ CHILD_ENTITY_TRANSLATION_KEY_BY_UNIQUE_ID_SUFFIX = (
     ("_low_battery", "low_battery"),
     ("_open_window", "open_window"),
     ("_battery", "battery"),
+    ("_battery_voltage", "battery_voltage"),
     ("_energy", "energy"),
     ("_humidity", "humidity"),
     ("_power", "power"),

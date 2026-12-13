@@ -139,6 +139,9 @@
       "battery": {
         "name": "Battery"
       },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
       "energy": {
         "name": "Energy"
       },
