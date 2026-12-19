@@ -165,6 +165,9 @@
       },
       "temperature_calibration": {
         "name": "Temperature calibration"
+      },
+      "mains_voltage": {
+        "name": "Mains voltage"
       }
     }
   },

@@ -79,3 +79,7 @@ Open a Feature Request and include diagnostics from **Settings** -> **Devices &
 Services** -> **Salus iT600** -> **Download diagnostics**. If the device can be
 controlled from the Salus Smart Home app, mention that too; it helps separate
 gateway support from integration support.
+
+### SPE600 metering on UGE600
+
+Beta 0.9.14b1 adds the captured `sMeterS` variant: `DemandDelivered_x10k` for power, cumulative energy scaled by the reported multiplier/divisor, and `MainsVoltage_x10` for voltage. Readings attach to the existing switch device. Power is interpreted as kW times 10000 (59 W for raw 590); confirmation against real loads is pending in #72. This provides current readings and future HA statistics, not an import of the Salus app's historical charts.

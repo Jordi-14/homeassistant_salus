@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.14b1 - 2026-12-19
+
+- Require client 0.9.1b1 for SPE600 plugs reporting power and energy through sMeterS.
+- Add translated mains-voltage diagnostics, keeping all readings grouped under the existing plug.
+- Test the proposed power scaling against actual loads before promoting this beta.
+
 ## 0.9.13 - 2026-12-13
 
 - Release all changes from 0.9.13b1–b4 as stable, including Altech controls, MiniTRV recovery and optional refresh intervals, and HA compatibility updates.
