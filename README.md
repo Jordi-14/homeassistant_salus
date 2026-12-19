@@ -235,6 +235,12 @@ Selecting **Follow Schedule** returns the thermostat to the schedule configured 
 - The control box sensors are raw gateway values, not mapped to labels yet.
 - Protocol details: the client's `docs/altech-sq800.md`.
 
+## Gateway-free alternative
+
+Zigbee2MQTT includes direct support for the [SQ610RFNH thermostat](https://www.zigbee2mqtt.io/devices/SQ610RFNH.html) and [KL08RF wiring centre](https://www.zigbee2mqtt.io/devices/KL08RF.html), allowing those devices to work without the Salus gateway through a Zigbee coordinator and MQTT. See the [merged support contribution](https://github.com/Koenkk/zigbee-herdsman-converters/pull/13554) and the device pages for supported controls and pairing instructions.
+
+This is a separate setup from this gateway-based integration. Moving devices requires pairing them to the new Zigbee network; existing Salus config entries and entity IDs are not automatically transferred. Check support for your exact model and plan dashboard and automation changes before migrating. The repository-switch instructions above apply to Salus integration forks, not a move to Zigbee2MQTT.
+
 ## Troubleshooting
 
 - If the gateway IP or EUID changes, use **Reconfigure** from the integration entry menu — no need to delete and recreate.
