@@ -127,8 +127,10 @@ matches your installation:
 | Your starting point | What to do |
 |---|---|
 | New installation | Follow the steps below. No custom repository is needed. |
-| Installed from the old `epoplavskis/homeassistant_salus` HACS listing | Follow [migration from the old HACS default](docs/migration-from-older-forks.md#from-the-old-hacs-default-epoplavskis). |
+| Installed `epoplavskis/homeassistant_salus` or another fork, including a custom repository | Follow the [repository-switch guide](docs/migration-from-older-forks.md#switch-from-another-salus-repository). Check the actual GitHub URL, not the displayed author/name. |
 | Installed `Jordi-14/homeassistant_salus` as a custom repository | Follow [existing custom repository installations](docs/migration-from-older-forks.md#from-this-repository-added-as-a-hacs-custom-repository). No reinstall is needed. |
+
+For an existing installation, use the [migration guide](docs/migration-from-older-forks.md). Normal migrations do not need an issue first; ask for help if a checkpoint fails. On HA 2026.11+, it generates a Marketplace-specific reload action in **Developer tools > Template**, then runs it in **Actions > YAML mode**, even when the normal Reload menu and entry picker omit Marketplace.
 
 #### New installation
 
