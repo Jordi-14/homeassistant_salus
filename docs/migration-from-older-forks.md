@@ -1,173 +1,148 @@
 # Installation and Migration Through Marketplace / HACS
 
-Home Assistant 2026.11 and later include the **Marketplace** under **Settings > Marketplace**. It replaces HACS and carries over existing installations automatically. On older supported Home Assistant versions, continue using HACS. See the [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/).
+Use this guide to change the repository that supplies `custom_components/salus` while keeping the existing Salus gateway configuration.
 
-`Jordi-14/homeassistant_salus` is now included in the Marketplace catalog (also used by older HACS installations).
-The repository URL determines whether you need to migrate, even if the Marketplace or HACS shows
-both repositories under the same **Salus iT600** name.
+Home Assistant 2026.11 and later use **Settings > Marketplace**. Earlier supported releases use HACS. You do not need to open an issue before a normal migration: follow the checkpoints below and ask for help if one fails.
 
-| Starting point | Path |
+## Choose Your Starting Point
+
+Check the **GitHub repository URL** on the installed Marketplace/HACS listing. A displayed name, author or code owner is not enough to identify the installed fork.
+
+| Starting point | What to do |
 |---|---|
-| No Salus integration installed | [New users](#new-users) |
-| Old default listing: `epoplavskis/homeassistant_salus` | [Switch from the old default](#from-the-old-hacs-default-epoplavskis) |
-| This repository added through Custom repositories | [Keep the existing installation](#from-this-repository-added-as-a-hacs-custom-repository) |
+| No Salus integration installed | [New users](#new-users). |
+| Installed URL is already `Jordi-14/homeassistant_salus`, including a custom-repository installation | [Keep the existing installation](#from-this-repository-added-as-a-hacs-custom-repository). No reinstall is needed. |
+| Installed URL is `epoplavskis/homeassistant_salus` or another fork, including one added as a custom repository | [Switch repositories](#switch-from-another-salus-repository). Record the actual old URL. |
+| Jordi-14 files were copied manually but Marketplace still tracks an old fork | Use the same [repository-switch procedure](#switch-from-another-salus-repository) to correct ownership. |
 
 ## New Users
 
-Follow [Installation in the README](../README.md#installation), then configure
-Salus iT600 in **Settings** > **Devices & Services**. No custom repository is
-needed.
+Follow [Installation in the README](../README.md#installation), then add Salus iT600 under **Settings > Devices & services**. No custom repository is needed.
 
-## Before Migrating
+<a id="from-the-old-hacs-default-epoplavskis"></a>
 
-1. Back up your Home Assistant configuration.
-2. Open the installed Salus repository in the Marketplace or HACS and check its GitHub URL.
-3. Note the installed version.
-4. Download diagnostics from **Settings** > **Devices & Services** >
-   **Salus iT600**, if your installed version supports diagnostics.
+## Switch From Another Salus Repository
 
-The integration domain remains `salus`. Keep the existing entry in
-**Settings** > **Devices & Services** so the gateway configuration and existing
-entity registry records can be reused. Changing the download source is
-separate from deleting that Home Assistant entry.
+### Before You Start
 
-## From the Old HACS Default (epoplavskis)
+1. Make a **full Home Assistant backup**, download it, and make sure you can restore it.
+2. Record the old repository URL, installed integration version and HA version. Note the entity IDs your dashboards and heating automations use.
+3. If you have local code modifications, save them separately and check whether they are already covered by this integration. Do not copy an old `climate.py` over the maintained version. Ask for help first if you need changes carried over and cannot compare them.
+4. Check the old files are in `custom_components/salus` and the old manifest's domain is `salus`. If either differs, stop and ask for help before using this procedure.
+5. Download Salus diagnostics if the old version offers them. Allow a short maintenance window: entities will temporarily become unavailable.
 
-### Home Assistant 2026.11 and later
+Keep the existing **Salus integration entry** throughout. **Delete and uninstall** also removes configured devices and entities, so do not use it to switch repositories. Do not add a second gateway or re-pair devices.
 
-The Marketplace migrates the existing HACS installation automatically, but that
-does not itself switch an old Salus fork to this repository. Check the installed
-repository URL first.
+### Home Assistant 2026.11 and Later: Marketplace
 
-The Marketplace blocks uninstalling a configured integration unless its setup is
-also removed. **Delete and uninstall** removes devices and entities too. Keep
-the existing Salus integration entry when changing the download source.
+**Prepare the reload action before moving any files.** Sign in as an HA administrator and open **Developer tools > Template**. Paste this into the template editor:
 
-#### Verified ownership transfer on Home Assistant 2026.12
+```jinja
+{% set entities = integration_entities('marketplace') | list %}
+{% set entry = config_entry_id(entities[0]) if entities else none %}
+{% if entry and config_entry_attr(entry, 'domain') == 'marketplace' %}
+action: homeassistant.reload_config_entry
+data:
+  entry_id: {{ entry | to_json }}
+{% else %}
+STOP: No Marketplace config entry was found. Keep the existing files in place and ask for help.
+{% endif %}
+```
 
-Two users have confirmed the following procedure on Home Assistant OS:
+The template only reads registry information and prints text; it does not reload anything. Its **result** should be a three-line action beginning `action: homeassistant.reload_config_entry`, with your Marketplace entry ID filled in. Copy that result and keep it for step 4. Do not copy the Jinja template into the Actions editor. If the result starts with `STOP`, leave the working installation alone and use [the help checklist](#when-to-open-an-issue).
 
-- [HA 2026.12.0, issue #69](https://github.com/Jordi-14/homeassistant_salus/issues/69#issuecomment-7577922163): all 48 existing entity IDs were preserved; 20 additional MiniTRV entities appeared.
-- [HA 2026.12.1, issue #71](https://github.com/Jordi-14/homeassistant_salus/issues/71#issuecomment-7581179365): all 91 entities retained their entity IDs, unique IDs and device IDs; all 26 devices retained their IDs. Heating automations continued working.
+Why this route? **Settings > Marketplace** is the repository browser. The integration-entry Reload item is hidden for system-created entries, and the normal config-entry picker also filters out system integrations. Marketplace is a system integration. Not seeing that button or finding Marketplace in that picker is expected on the checked HA versions; opening `/config/integrations/integration/marketplace` does not fix those filters. The generated YAML uses the supported reload action with an explicit, domain-checked entry ID.
 
-In both cases, the maintained Jordi-14 code was **already installed manually**,
-but Marketplace still recorded the old epoplavskis repository as installed.
-These reports verify correcting that repository ownership without deleting the
-Salus setup. They do not establish that every device identity is preserved in
-a direct upgrade from unmodified 0.5.3, or verify the procedure on HA 2026.11.
-For those cases, open a Support / Bug issue with your exact HA version, installed
-code version, device models and any local modifications before proceeding.
+![Navigation diagram for generating and running the Marketplace reload action; not a screenshot](images/marketplace-reload-navigation.svg)
 
-1. Take a full Home Assistant backup that you can restore. Note the entity IDs
-   used by your automations and dashboards.
-2. Temporarily **disable**, rather than delete, the existing Salus integration
-   entry under **Settings > Devices & services**. Keep the gateway configuration.
-3. Move the entire `custom_components/salus` folder outside `custom_components`,
-   for example alongside `configuration.yaml` as `salus-before-migration`.
-   Choose a new backup name if that name already exists. Keep the moved folder
-   intact. The original path must be absent, not an empty folder or a symlink.
-4. **Do not restart Home Assistant yet.** Open the Marketplace integration entry
-   under **Settings > Devices & services** and choose **Reload** in its three-dot
-   menu. If searching the integrations list does not find it, open
-   `/config/integrations/integration/marketplace` on your Home Assistant instance.
-5. Check Marketplace: the old `epoplavskis/homeassistant_salus` listing must no
-   longer be installed. Search for **Salus iT600** and confirm the maintained
-   listing links to **Jordi-14/homeassistant_salus**. If the old listing still
-   owns the folder or installation is blocked, stop and restore the moved folder
-   before any HA restart. Report the exact Marketplace error.
-6. Install the maintained listing's **stable 0.9.12** through Marketplace. Let it
-   recreate `custom_components/salus`; do not overwrite it with the backup.
-   Check that `manifest.json` shows version `0.9.12`, the Jordi-14 repository and
-   `salus-it600-client==0.8.0`. This is the stable version used in both reports;
-   a beta is not required for the ownership transfer.
-7. After installation finishes, restart Home Assistant and re-enable the
-   existing Salus entry. Do not add a second gateway or re-pair devices.
-8. Check existing entity IDs, device associations, dashboards and heating
-   automations. Confirm Marketplace shows the Jordi-14 listing installed and
-   can check for updates. Additional entities can appear. The old repository's
-   Marketplace update entity may be replaced; it is separate from Salus devices.
+1. **Disable Salus, keep its entry.** Under **Settings > Devices & services**, open the menu for the existing Salus gateway entry and choose **Disable**. Do not delete it.
+2. **Move the old files.** Move the entire `custom_components/salus` folder outside `custom_components`, for example alongside `configuration.yaml` as `salus-before-migration`. Use a new backup name if that name already exists. Keep it intact. The original path must be absent, not an empty folder or a symlink.
+3. **Do not restart Home Assistant yet.** Leave the Salus entry disabled while Marketplace releases the old folder ownership.
+4. **Reload Marketplace through the action.** Open **Developer tools > Actions**, switch to **YAML mode** (the **Go to YAML mode** button), and paste the three-line result you prepared in Template. Check the first line is `action: homeassistant.reload_config_entry` and the `entry_id` is the generated value. Click **Perform action** and wait for it to finish. Do not select Salus, use `homeassistant.reload_all`, or substitute a guessed ID.
+5. **Ownership checkpoint.** Return to **Settings > Marketplace**. The old repository you recorded must no longer show as installed. Find **Salus iT600** and follow its repository link to confirm **`Jordi-14/homeassistant_salus`**. If the old listing still owns the folder or installation is blocked, stop: put the moved folder back at `custom_components/salus` before any HA restart. Report the exact error using [the help checklist](#when-to-open-an-issue).
+6. **Install the maintained listing's latest stable release.** A beta is not needed for migration. Let Marketplace recreate `custom_components/salus`; do not overwrite it with the old files. Check that the selected version matches `manifest.json`, whose domain remains `salus` and documentation/issue links point to Jordi-14. For example, stable 0.9.13 requires `salus-it600-client==0.9.0`; HA installs that client automatically. See the [latest stable release](https://github.com/Jordi-14/homeassistant_salus/releases/latest) for the current version.
+7. **Restart and re-enable.** Once installation finishes successfully, restart Home Assistant and re-enable the existing Salus entry. Keep the existing gateway and pairings.
+8. **Identity and update checkpoint.** Check existing entity IDs, device associations, dashboards and heating automations. Confirm Marketplace shows the Jordi-14 repository installed and can check for updates. Additional sensors and controls can appear. The old repository's Marketplace update entity may be replaced; it is separate from your Salus devices.
 
-Keep the moved folder outside `custom_components` until checks are complete.
-If you stop before the new files are installed, restore the moved folder before
-restarting HA. Restore the full backup if the completed migration has unexpected
-results. Do not edit `.storage` to perform this procedure.
+#### If the Reload Action Cannot Be Generated or Fails
 
-### Home Assistant 2026.10 and earlier: HACS
+Check you are using **Developer tools > Template** to generate the action and **Developer tools > Actions in YAML mode** to run its result. Selecting the action in the visual editor and then searching its picker for Marketplace is not the documented route: that picker can omit Marketplace.
 
-These legacy HACS steps also apply if you added `epoplavskis/homeassistant_salus` or another
-older fork as a custom repository.
+If the template result starts with `STOP`, you are not signed in as an administrator, or the action reports an error, stop and [ask for help](#when-to-open-an-issue). Include the exact HA version, installed repository URL and the visible error or `STOP` result. Do not post the entry ID, access tokens or `.storage` files. Do not delete entries or change storage data to work around the problem.
 
-1. In HACS, open the installed Salus repository and confirm its URL is the old
-   fork, rather than `Jordi-14/homeassistant_salus`.
-2. Use that repository's menu to remove its HACS download. This can remove the
-   installed integration files. Keep the Salus entry under **Settings** >
-   **Devices & Services**, and do not restart Home Assistant yet.
-3. If the old fork was added as a custom repository, remove its URL from
-   HACS's **Custom repositories** list too.
-4. Search HACS for **Salus iT600**, clearing any downloaded-only filter.
-   Select the default listing for `Jordi-14/homeassistant_salus` and download
-   the latest stable release. Do not add it as a custom repository.
-5. Once the new download finishes successfully, restart Home Assistant.
-6. Open **Settings** > **Devices & Services** and check the existing Salus
-   integration. Do not add a second gateway entry.
+If you already moved the folder, restore it before stopping or restarting HA. If the old files have already been restored, restarting HA will load them again; it does not by itself transfer their repository ownership.
 
-Both repositories install to `custom_components/salus`. Finish removing the old
-HACS download before downloading the new one; removing the old download
-later could delete the newly installed files. Do not keep both forks installed.
+### Home Assistant 2026.10 and Earlier: HACS
 
-The shared domain allows reuse of the existing configuration, but entity
-coverage and unique IDs can differ between versions. Check the entities and
-automations after restarting, as described below.
+These steps also cover older forks added through HACS Custom repositories.
+
+1. Back up HA and record the old repository URL and existing entity IDs as above.
+2. In HACS, open the old Salus repository and remove its HACS download. Keep the configured Salus entry under **Settings > Devices & services**. **Do not restart HA yet.**
+3. If the old fork was a custom repository, remove its URL from HACS's **Custom repositories** list too.
+4. Search HACS for **Salus iT600**, clearing any downloaded-only filter. Confirm the repository is **`Jordi-14/homeassistant_salus`** and download the latest stable release.
+5. After the new download finishes, restart HA and check the existing Salus entry and entity IDs. Do not add another gateway.
+
+Both forks use `custom_components/salus`. Finish removing the old HACS download before downloading the new files. Removing the old download afterwards could delete the new files. If you stop before the new download completes, restore the original files before restarting.
 
 ## From This Repository Added as a HACS Custom Repository
 
-If the installed repository URL is already `Jordi-14/homeassistant_salus`, you
-already have the correct integration. Inclusion in the default catalog does
-not require a reinstall or a new gateway setup.
+If the installed listing's URL is already **`Jordi-14/homeassistant_salus`**, keep the existing download and configured Salus entry. Continue updating from that repository and restart HA after updates as usual. Inclusion in the default catalog does not require a reinstall, removal of the download or a second gateway setup.
 
-1. Keep the existing Marketplace or HACS download and Home Assistant integration entry.
-2. Continue installing updates from the same repository in the Marketplace or HACS and restart
-   Home Assistant after an integration update, as usual.
-3. Allow the Marketplace or HACS to refresh its catalog. The repository can then be recognized as
-   a default entry rather than a custom one.
+A custom listing for a different fork is a different starting point: use [Switch repositories](#switch-from-another-salus-repository).
 
-You do not need to remove the custom repository registration manually. Do not
-remove the installed download just to change its label. If your custom URL
-points to a different fork, use the old-default migration steps above instead.
+## Confirmed Results and Their Scope
+
+| Report | What was confirmed |
+|---|---|
+| [#69, HA 2026.12.0](https://github.com/Jordi-14/homeassistant_salus/issues/69#issuecomment-7577922163) | Corrected Marketplace ownership after maintained code had already been copied in. All 48 old entity IDs preserved; 20 additional MiniTRV entities appeared. |
+| [#71, HA 2026.12.1](https://github.com/Jordi-14/homeassistant_salus/issues/71#issuecomment-7581179365) | Corrected ownership after a manual code replacement. All 91 entities and 26 devices kept their IDs, and heating automations worked. |
+| [#70, migration from the old installation](https://github.com/Jordi-14/homeassistant_salus/issues/70#issuecomment-7669371928) | Migrated after confirming that the only local changes were old HA compatibility changes already covered here. Existing entity IDs were preserved and a wiring-controller device appeared. The reporter initially listed HA 2026.11.1 but did not restate the version in the success report. |
+
+The first two reports verify ownership repair, and #70 adds a confirmed upgrade from the old installation. They support following this guide without opening an issue first. They do not prove that every device identity is preserved for every fork or device family. Other forks can change identifiers, and the maintained integration exposes additional entities.
+
+The reload-action instructions above are checked against the HA 2026.11.3 and 2026.12.2 service schemas, the 2026.12.2 template registry helpers and the pinned frontend. The YAML action avoids the menu and picker filters. Template generation and the actual reload handler were rehearsed with simulated registry entries, including a system-created Marketplace entry and missing/wrong-domain cases. The earlier success reports used their available reload route; they are not live tests of this newly documented action route.
 
 ## After Restart
 
-Check the integration before changing entity IDs:
+Check the installation before renaming or deleting entities:
 
-- All expected devices are present.
-- Climate, sensor, binary sensor, switch, cover, and lock entities become available after polling.
-- Existing automations still reference the intended entities.
-- Diagnostics download still works.
-- Logs do not show repeated setup, polling, or duplicate unique ID errors.
+- All expected devices and the existing entity IDs are present.
+- Readings become available after polling and ordinary controls work.
+- Existing dashboards and automations still reference the intended entities.
+- Diagnostics download works and logs show no repeated setup or duplicate-ID errors.
+- Marketplace/HACS tracks the Jordi-14 repository and can check for updates.
 
-For duplicate-looking entities:
+If extra entities look duplicated, compare their unique IDs, device class and actual readings before removing anything. Keep the old references until you understand which entity each automation needs.
 
-1. Compare the old and new entity state, device class, unit, and attributes.
-2. Check which entity your dashboards and automations currently use.
-3. Disable the unused entity first if you are not sure.
-4. Delete old registry entries only after confirming they are not used.
-5. Rename the kept entity if you need to preserve the old dashboard or automation name.
+EL600T battery voltage deliberately uses a separate entity from the old estimated battery percentage from integration 0.9.13 onward. Check any automation using the old percentage; voltage thresholds are different. This is separate from the repository ownership transfer.
 
 ## When To Open An Issue
 
-Open a Support / Bug issue if migration leaves missing devices, unavailable
-entities, duplicate unique ID warnings, or command failures. Attach diagnostics
-and include:
+Open a [Support / Bug issue](https://github.com/Jordi-14/homeassistant_salus/issues/new?template=support.yml) when a checkpoint fails, the reload action cannot be generated or run, or the completed migration leaves missing devices, changed identifiers, unavailable entities or command failures. Include:
 
-- The old fork URL.
-- The old and new `homeassistant_salus` versions if known.
-- Home Assistant version.
-- Gateway model, such as UGE600 or UG800.
-- A list of affected entity IDs.
+- Exact HA version and the old repository's GitHub URL, not just its displayed name.
+- Old and new integration versions and whether files were locally modified.
+- The numbered step or checkpoint that failed and the exact message.
+- Gateway/device models, plus sanitized diagnostics or logs when available.
+
+For screenshots, show the relevant menu or selector and crop out unrelated personal information. Remove credentials and full identifiers from logs. A normal migration does not require posting `.storage` files or gateway credentials.
 
 ## Rollback
 
-Restore the full Home Assistant backup to roll back a Marketplace migration.
-For the legacy HACS procedure, you can reinstall the previous fork and restart
-Home Assistant. Restore your Home Assistant backup if the migration changed
-entity registry data in a way you cannot easily undo from the UI.
+Before the new files are installed, restore the moved folder to `custom_components/salus` before any HA restart. Keep the backup folder outside `custom_components` after a successful migration until you finish checking it.
+
+Restore the full HA backup if the completed migration changes registry data unexpectedly or cannot be recovered with the old files. Do not delete or rename entities as a first attempt at fixing a failed migration.
+
+<details>
+<summary>Source references for the reload and ownership checks</summary>
+
+- [HA 2026.12.2 reload action's config-entry selector](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/homeassistant/services.yaml#L52).
+- [HA 2026.11.3 reload action schema](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/components/homeassistant/services.yaml).
+- [Pinned frontend hides menu Reload for system-created entries](https://github.com/home-assistant/frontend/blob/20261125.5/src/panels/config/integrations/ha-config-entry-row.ts#L349).
+- [The config-entry picker restricts entries to device/hub/service types](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-config-entry-picker.ts#L97).
+- [Marketplace is a system integration](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/marketplace/manifest.json).
+- [Registry lookup functions used by the template](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/helpers/template/extensions/config_entries.py).
+- [Marketplace can be initialized with system source](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/marketplace/__init__.py#L118).
+- [Missing-folder ownership reconciliation](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/marketplace/utils/data.py).
+
+</details>

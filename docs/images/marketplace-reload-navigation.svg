@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="210" viewBox="0 0 960 210" role="img" aria-labelledby="title desc">
+<title id="title">Marketplace reload action navigation diagram</title>
+<desc id="desc">Generate Marketplace reload YAML in Developer tools Template; copy its result; open Actions in YAML mode; perform the action only at migration step 4.</desc>
+<rect width="960" height="210" fill="#f5f7fa"/>
+<g font-family="Arial, sans-serif" fill="#152d42">
+<text x="20" y="27" font-size="18" font-weight="bold">Navigation diagram: reload Marketplace</text>
+<g fill="white" stroke="#7995ac" stroke-width="2"><rect x="16" y="49" width="200" height="118" rx="8"/><rect x="252" y="49" width="200" height="118" rx="8"/><rect x="488" y="49" width="220" height="118" rx="8"/><rect x="744" y="49" width="200" height="118" rx="8"/></g>
+<g font-size="17" text-anchor="middle"><text x="116" y="88">Developer tools</text><text x="116" y="116" font-weight="bold">Template</text><text x="352" y="88">Copy the result:</text><text x="352" y="116">reload action YAML</text><text x="598" y="88">Developer tools</text><text x="598" y="116" font-weight="bold">Actions → YAML</text><text x="844" y="88">Paste the result</text><text x="844" y="116" font-weight="bold">Perform action</text></g>
+<g font-size="25" text-anchor="middle"><text x="234" y="112">→</text><text x="470" y="112">→</text><text x="726" y="112">→</text></g>
+<text x="20" y="193" font-size="14">Generate the action before starting. Run it only at migration step 4, with Salus disabled and its folder moved.</text>
+</g></svg>
