@@ -37,14 +37,16 @@ jobs:
             test_plugin: "pytest-homeassistant-custom-component==0.13.181"
             python: "3.12"
             extra_requirements: "'josepy<2' 'pycares==4.4.0'"
+          # Bluetooth fixtures require the helper version from each HA release;
+          # a newer optional dependency removed the patched recover_adapter API.
           - homeassistant: "2026.5.4"
             test_plugin: "pytest-homeassistant-custom-component==0.13.333"
             python: "3.14"
-            extra_requirements: ""
+            extra_requirements: "habluetooth==6.1.0"
           - homeassistant: "2026.9.4"
             test_plugin: "pytest-homeassistant-custom-component==0.13.367"
             python: "3.14"
-            extra_requirements: ""
+            extra_requirements: "habluetooth==6.26.11"
           # First version with the native_* climate temperature properties.
           # Use the official fixtures from this exact stable HA release until
           # pytest-homeassistant publishes its matching stable wheel.
@@ -52,11 +54,11 @@ jobs:
             test_plugin: "./.ci/homeassistant/packages/pytest-homeassistant"
             test_plugin_source: "74cf5a49c63ed8d4d87717844bf14f79c28c9cea"
             python: "3.14"
-            extra_requirements: ""
+            extra_requirements: "habluetooth==7.1.2"
           - homeassistant: "2026.12.0"
             test_plugin: "pytest-homeassistant==2026.12.0"
             python: "3.14"
-            extra_requirements: ""
+            extra_requirements: "habluetooth==7.2.1"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
